@@ -1,7 +1,7 @@
 # MSRL multiphase EDL: guided entry, parachute descent, powered descent
 
 trajectory:
-  inherit: mission/problem.yaml
+  inherit: problem.yaml
 method:
   inherit: method.yaml
 analysis:
