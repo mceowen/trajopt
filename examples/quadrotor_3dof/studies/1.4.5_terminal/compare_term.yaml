@@ -1,0 +1,13 @@
+trajectory:
+  inherit: ../../problem.yaml
+method:
+  inherit: ../common/method_term.yaml
+analysis:
+  type: method_variation
+  compute_iters: true
+  show_iters: false
+  show_convergence: true
+  show_weights: true
+  show_vb: true
+  methods:
+    inherit: ../common/variants_term.yaml
