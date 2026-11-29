@@ -1,5 +1,5 @@
 trajectory:
-  inherit: ../mission/problem.yaml
+  inherit: ../problem.yaml
 method:
   inherit: ../method.yaml
   hyperparams:

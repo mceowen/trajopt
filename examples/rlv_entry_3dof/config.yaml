@@ -1,6 +1,6 @@
 # problem
 trajectory:
-  inherit: mission/problem.yaml
+  inherit: problem.yaml
 
   # Diagonal preconditioning for the first-order proximal cost.
   # Keep physical tolerances fixed below when changing these scales.

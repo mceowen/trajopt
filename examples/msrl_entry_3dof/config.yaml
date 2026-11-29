@@ -1,6 +1,6 @@
 # problem
 trajectory:
-  inherit: mission/problem.yaml
+  inherit: problem.yaml
 
 # solution method
 method:

@@ -2,11 +2,11 @@ num_nodes: 20
 inherit: trajopt/models/reentry_3dof/reentry_3dof.yaml
 
 fcns:
-  coeffs: msl.py:coeffs_entry
+  coeffs: mission/msl.py:coeffs_entry
 
 params:
   planet.inherit: trajopt/models/common/planets/mars.yaml
-  vehicle.inherit: msl.yaml
+  vehicle.inherit: mission/msl.yaml
 
 constraints:
   dynamics:

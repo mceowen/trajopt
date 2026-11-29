@@ -1,5 +1,5 @@
 num_nodes: 40
-inherit: model.yaml
+inherit: mission/model.yaml
 
 params:
   obs1_x: -0.2

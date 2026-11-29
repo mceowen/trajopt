@@ -2,14 +2,14 @@ num_nodes: 150
 inherit: trajopt/models/reentry_3dof/reentry_3dof.yaml
 
 fcns:
-  nonlinear_aero: rlv_entry.py:nonlinear_aero
+  nonlinear_aero: mission/rlv_entry.py:nonlinear_aero
 
 params:
   planet:
     inherit: trajopt/models/common/planets/earth.yaml
     omega: 0.0
   vehicle:
-    inherit: rlv.yaml
+    inherit: mission/rlv.yaml
 
 constraints:
   dynamics:

@@ -1,7 +1,7 @@
 phases:
   three_engine_phase:
     num_nodes: 10
-    inherit: common_phase.yaml
+    inherit: mission/common_phase.yaml
 
     constraints:
       initial_state:
@@ -19,7 +19,7 @@ phases:
 
   single_engine_phase:
     num_nodes: 20
-    inherit: common_phase.yaml
+    inherit: mission/common_phase.yaml
 
     constraints:
       continuity:

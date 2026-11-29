@@ -1,8 +1,8 @@
 num_nodes: 20
-inherit: model.yaml
+inherit: mission/model.yaml
 
 params:
-  inherit: perching_glider.yaml
+  inherit: mission/perching_glider.yaml
 
 constraints:
   dynamics:

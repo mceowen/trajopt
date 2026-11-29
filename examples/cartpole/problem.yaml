@@ -1,5 +1,5 @@
 num_nodes: 40
-inherit: model.yaml
+inherit: mission/model.yaml
 
 params:
   g: 9.81

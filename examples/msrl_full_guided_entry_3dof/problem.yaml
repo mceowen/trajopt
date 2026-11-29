@@ -2,16 +2,16 @@ num_nodes: 199
 inherit: trajopt/models/reentry_3dof/reentry_3dof.yaml
 
 fcns:
-  density_model: ../../msrl_entry_3dof/mission/msrl.py:density_model
-  nonlinear_aero: ../../msrl_entry_3dof/mission/msrl.py:nonlinear_aero
-  downrange_crossrange: ../../msrl_entry_3dof/mission/callbacks.py:downrange_crossrange
-  deploy_range_bias: ../../msrl_entry_3dof/mission/callbacks.py:deploy_range_bias
+  density_model: ../msrl_entry_3dof/mission/msrl.py:density_model
+  nonlinear_aero: ../msrl_entry_3dof/mission/msrl.py:nonlinear_aero
+  downrange_crossrange: ../msrl_entry_3dof/mission/callbacks.py:downrange_crossrange
+  deploy_range_bias: ../msrl_entry_3dof/mission/callbacks.py:deploy_range_bias
 
 params:
   planet:
     inherit: trajopt/models/common/planets/mars.yaml
   vehicle:
-    inherit: ../../msrl_entry_3dof/mission/msrl.yaml
+    inherit: ../msrl_entry_3dof/mission/msrl.yaml
 
   # touchdown target and deploy range bias (Mendeck & Craig Fig. 3):
   # guidance targets the touchdown site; chute deploy occurs on the arc
