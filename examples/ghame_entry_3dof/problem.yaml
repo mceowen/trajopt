@@ -2,12 +2,12 @@ num_nodes: 50
 inherit: trajopt/models/reentry_3dof/reentry_3dof.yaml
 
 fcns:
-  nonlinear_aero: ghame.py:nonlinear_aero
+  nonlinear_aero: mission/ghame.py:nonlinear_aero
 
 params:
   planet.inherit: trajopt/models/common/planets/earth.yaml
   planet.omega: 0.0
-  vehicle.inherit: ghame.yaml
+  vehicle.inherit: mission/ghame.yaml
 
 constraints:
   dynamics:
