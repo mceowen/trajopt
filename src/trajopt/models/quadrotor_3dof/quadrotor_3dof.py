@@ -55,6 +55,11 @@ def xyz(x: Array, u: Array, t: float, params: AttrDict, fcns: AttrDict) -> Array
     return x[0:3]
 
 
+def thrust_sq(x, u, t, params, fcns):
+    """Squared thrust magnitude, the integrand of the control energy."""
+    return jnp.array([jnp.sum(u**2)])
+
+
 def one(x, u, t, params, fcns):
     return jnp.array([1.0])
 
