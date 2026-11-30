@@ -14,6 +14,7 @@ def plot_dispersed(npz, cfg, out, per_row=3):
     for v, _, _ in keys:
         if v not in variants: variants.append(v)
     variants = [v for v in variants if any(ok == "1" for vv, _, ok in keys if vv == v)]
+    variants.sort()  # Variant 1, 2a, 2b, 3a, 3b
     n = len(variants); rows = int(np.ceil(n / per_row)); cols = min(n, per_row)
     fig, axes = plt.subplots(rows, cols, figsize=(6.5 / per_row * cols, 2.3 * rows), squeeze=False)
     params = cfg.trajectory.get("params", {}); th = np.linspace(0, 2 * np.pi, 200)
