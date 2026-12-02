@@ -10,6 +10,5 @@ The chapter studies live in `studies/`, one folder per study with its configurat
 | `6.4.2_mesh_step` | (screen configuration) | mesh refinement, non-uniform hp knots, nodal margins |
 | `6.4.2_dispersed` | (screen configuration) | 21 initial guesses, standalone and seeded |
 | `6.4.2_budget` | (screen configuration) | seed-budget sweep |
-| `6.4.2_straight_line` | `method_std.yaml`, `compare_std.yaml` (dynamics buffered), `method_term_sl.yaml`, `compare_term_sl.yaml` | straight-line guess with and without buffered dynamics |
 
 `scripts/` holds the drivers shared by every study: `matrix.py` (screen; `--dispersed`, `--ms-nodes`, `--p-nodes`, `--hp-mesh`, `--hp-knots`, `--config`), `handoff.py` (`--seed-budget`, `--weights`, `--guess`, `--case`, `--finish-method`, `--seed-method`), `replay.py` (the acceptance test), and `variants.py`; the selection, rerun, and report scripts of each study live in that study's folder. All are run from this folder. `problem.yaml` defines the problem, `method.yaml` the method, and `mission/` holds the vehicle model and data.
