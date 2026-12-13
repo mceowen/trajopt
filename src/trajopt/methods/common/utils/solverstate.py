@@ -42,9 +42,10 @@ class TrialStep:
     deltas: Mapping
     timings: Mapping
     error: str | None = None
+    diagnostics: Mapping = field(default_factory=dict)
 
     def __post_init__(self):
-        for name in ('deltas', 'timings'):
+        for name in ('deltas', 'timings', 'diagnostics'):
             object.__setattr__(self, name, freeze(getattr(self, name)))
 
 
@@ -53,7 +54,7 @@ class AlgorithmCheckpoint:
     """Saved state for the same problem, inputs, mesh, and method.
 
     Check these settings before restoring the state. The saved state does
-    not include the CVXPY solver's working data.
+    not include the convex solver's workspace.
     """
     signature: str
     phases: Mapping
@@ -161,10 +162,10 @@ def restore_checkpoint(solver, checkpoint):
     data = recursive_attrdict(thaw(checkpoint.phases))
     for name, phase in solver.phases.items():
         current = data[name]['current']
-        for field, shape in (('z_opt', phase.cp_params.z_ref.shape),
-                             ('nu_opt', phase.cp_params.nu_ref.shape)):
-            if np.shape(current[field]) != shape or not np.isfinite(current[field]).all():
-                raise ValueError(f'Invalid checkpoint {name}.{field}')
+        for key, shape in (('z_opt', phase.cp_params.z_ref.shape),
+                           ('nu_opt', phase.cp_params.nu_ref.shape)):
+            if np.shape(current[key]) != shape or not np.isfinite(current[key]).all():
+                raise ValueError(f'Invalid checkpoint {name}.{key}')
     for name, phase in solver.phases.items():
         install_phase(phase, data[name])
     solver.state.attempts = list(checkpoint.attempts)

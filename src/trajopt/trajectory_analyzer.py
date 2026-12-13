@@ -51,6 +51,7 @@ class TrajectoryAnalyzer():
 
     def __exit__(self, exc_type, exc_value, traceback):
         self.stop_console_log()
+        self.method.close()
         return False
 
     def _build_method(self, *, initial_guess=None):

@@ -429,7 +429,7 @@ def record_iteration(solver):
         trial = solver.last_trial
         timings = {} if trial is None else dict(trial.timings)
         timings['total_s'] = perf_counter() - started
-        diagnostics = {}
+        diagnostics = {} if trial is None else dict(trial.diagnostics)
         if trial is not None and not failed:
             timings['local_model_s'] = {
                 name: float(phase.current_iter_data.discretization_time) / 1000.

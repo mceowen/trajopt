@@ -1,6 +1,7 @@
 """Prepare each phase and assemble the joint convex subproblem."""
 import time
 from collections.abc import Mapping
+from contextlib import nullcontext
 from dataclasses import dataclass
 
 import cvxpy as cp
@@ -135,13 +136,26 @@ def _signature(problem, method, phases):
     return fingerprint(payload)
 
 
+def solver_precision(options):
+    """Keep the dynamics and time grid in double precision for ICORE."""
+    if options.get("solver") != "ICORE":
+        return nullcontext()
+    try:
+        from jax import enable_x64
+    except ImportError:
+        from jax.experimental import enable_x64
+    return enable_x64()
+
+
 def transcribe(problem, method, initial_guess=None):
     """Build the physical models and their joint convex subproblem."""
     started = time.perf_counter()
     method_spec = MethodSpec.from_config(method)
     spec = ProblemSpec.from_config(problem)
-    physical = spec.build_phases()
-    phases = _prepare_phases(physical, method_spec, initial_guess)
+    options = method_spec.inputs.get("solver_opts", {})
+    with solver_precision(options):
+        physical = spec.build_phases()
+        phases = _prepare_phases(physical, method_spec, initial_guess)
     couplings = _prepare_couplings(spec, phases)
     cost = sum(phase.cp_cost for phase in phases.values())
     constraints = [c for phase in phases.values() for c in phase.cp_constraints]

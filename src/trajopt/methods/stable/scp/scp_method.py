@@ -7,7 +7,7 @@ import cvxpy as cp
 import numpy as np
 
 from trajopt.common._snapshot import fingerprint
-from trajopt.methods.stable.scp.transcribe import PreparedSolve, transcribe
+from trajopt.methods.stable.scp.transcribe import PreparedSolve, solver_precision, transcribe
 from trajopt.methods.common.trust_region import select_step
 from trajopt.methods.common.utils.bindings import update_solver_inputs
 from trajopt.methods.common.utils.logging import (
@@ -62,6 +62,8 @@ class SCPMethod:
         self.initial_trajectory = export_set(self.phases, initial=True)
         if len(self.phases) == 1:
             self.subproblem = next(iter(self.phases.values()))
+        self._icore = None
+        self._configure_backend()
         quiet = bool(self.method_config.hyperparams.flags.get('quiet', False))
         self.reporter = SolveReporter(multi=len(self.phases) > 1, quiet=quiet)
         self.reporter.subproblem_stats(num_phases=len(self.phases),
@@ -76,7 +78,8 @@ class SCPMethod:
         """
         limits = prepare_solve(self, verbose=verbose, initial_guess=initial_guess, budget=budget)
         # Save the result and elapsed time when the solve ends, including after an error.
-        with record_solve(self, limits.wall_time_s) as run:
+        options = self.method_config.get("solver_opts", {})
+        with solver_precision(options), record_solve(self, limits.wall_time_s) as run:
             if limits.max_attempts and limits.wall_time_s > 0:
                 # Prepare the numerical functions. This time counts toward the time limit.
                 self.warmup_jax()
@@ -193,13 +196,26 @@ class SCPMethod:
 
     def update_cvxpy_parameters(self):
         """Update each phase's convex approximation at its current trajectory."""
-        for phase in self.phases.values():
-            phase.update_cvxpy_parameters()
+        with solver_precision(self.method_config.get("solver_opts", {})):
+            for phase in self.phases.values():
+                phase.update_cvxpy_parameters()
+
+    def _configure_backend(self):
+        options = self.method_config.get("solver_opts", {})
+        if self._icore is not None and self._icore.config != options:
+            self.close()
+            self._icore = None
+        if options.get("solver") == "ICORE" and self._icore is None:
+            from trajopt.methods.dev.scp.icore_backend import ICoreBackend
+            self._icore = ICoreBackend(self.prepared, options)
 
     def solve_convex_subproblem(self, *, reuse_workspace=False):
         """Solve the convex problem once. Return the proposed step, status, and solve times."""
+        self._configure_backend()
+        if self._icore is not None:
+            return self._icore.solve()
         problem = self.cp_subproblem
-        options = dict(self.method_config.solver_opts)
+        options = dict(self.method_config.get("solver_opts", {}))
         # Use the solver's warm_start setting if it is supplied.
         options.setdefault('warm_start', reuse_workspace)
         started = perf_counter()
@@ -246,7 +262,13 @@ class SCPMethod:
 
     def reset(self, *, initial_guess=None):
         """Set the initial guess and clear the iteration data."""
-        reset_solver(self, initial_guess=initial_guess)
+        with solver_precision(self.method_config.get("solver_opts", {})):
+            reset_solver(self, initial_guess=initial_guess)
+
+    def close(self):
+        """Release the optional native workspace. A later solve can recreate it."""
+        if self._icore is not None:
+            self._icore.close()
 
     def update_inputs(self, updates, *, initial_guess=None):
         """Change numeric inputs and restart from the current or supplied trajectory."""
